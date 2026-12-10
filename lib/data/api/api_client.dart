@@ -14,6 +14,7 @@ class ApiClient {
   Map<String, String> _headers() {
     final token = AuthSession.instance.token.value;
     return {
+      ...ApiConfig.baseHeaders,
       'Content-Type': 'application/json',
       if (token != null) 'Authorization': 'Bearer $token',
     };
@@ -37,7 +38,10 @@ class ApiClient {
 
   Future<dynamic> get(String path) async {
     return _send(
-      () => _http.get(Uri.parse('${ApiConfig.baseUrl}$path'), headers: _headers()),
+      () => _http.get(
+        Uri.parse('${ApiConfig.baseUrl}$path'),
+        headers: _headers(),
+      ),
       retry: !_isAuth(path),
     );
   }
@@ -52,11 +56,21 @@ class ApiClient {
   }) async {
     // Reconstruit la requête à chaque essai (le fichier/flux ne se rejoue pas).
     Future<http.Response> attempt() async {
-      final req = http.MultipartRequest('POST', Uri.parse('${ApiConfig.baseUrl}$path'));
+      final req = http.MultipartRequest(
+        'POST',
+        Uri.parse('${ApiConfig.baseUrl}$path'),
+      );
       final token = AuthSession.instance.token.value;
+      req.headers.addAll(ApiConfig.baseHeaders);
       if (token != null) req.headers['Authorization'] = 'Bearer $token';
       req.fields.addAll(fields);
-      req.files.add(await http.MultipartFile.fromPath(fileField, filePath, contentType: MediaType.parse(contentType)));
+      req.files.add(
+        await http.MultipartFile.fromPath(
+          fileField,
+          filePath,
+          contentType: MediaType.parse(contentType),
+        ),
+      );
       final streamed = await _http.send(req);
       return http.Response.fromStream(streamed);
     }
@@ -82,17 +96,26 @@ class ApiClient {
   Future<Uint8List> getBytes(String path) async {
     http.Response res;
     try {
-      res = await _http.get(Uri.parse('${ApiConfig.baseUrl}$path'), headers: _headers());
+      res = await _http.get(
+        Uri.parse('${ApiConfig.baseUrl}$path'),
+        headers: _headers(),
+      );
     } catch (_) {
       throw ApiException('Serveur injoignable. Vérifiez votre connexion.');
     }
     if (res.statusCode < 200 || res.statusCode >= 300) {
-      throw ApiException('Erreur ${res.statusCode}', statusCode: res.statusCode);
+      throw ApiException(
+        'Erreur ${res.statusCode}',
+        statusCode: res.statusCode,
+      );
     }
     return res.bodyBytes;
   }
 
-  Future<dynamic> _send(Future<http.Response> Function() run, {bool retry = true}) async {
+  Future<dynamic> _send(
+    Future<http.Response> Function() run, {
+    bool retry = true,
+  }) async {
     http.Response res;
     try {
       res = await run();
@@ -119,7 +142,7 @@ class ApiClient {
     try {
       res = await _http.post(
         Uri.parse('${ApiConfig.baseUrl}/api/auth/refresh'),
-        headers: {'Content-Type': 'application/json'},
+        headers: {...ApiConfig.baseHeaders, 'Content-Type': 'application/json'},
         body: jsonEncode({'refresh': rt}),
       );
     } catch (_) {
@@ -127,7 +150,10 @@ class ApiClient {
     }
     if (res.statusCode >= 200 && res.statusCode < 300) {
       final data = jsonDecode(res.body) as Map;
-      AuthSession.instance.setTokens(data['access'] as String?, data['refresh'] as String?);
+      AuthSession.instance.setTokens(
+        data['access'] as String?,
+        data['refresh'] as String?,
+      );
       return true;
     }
     AuthSession.instance.clear(); // refresh refusé → session invalide

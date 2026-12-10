@@ -32,7 +32,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadStats();
-    AuthApi().refreshMe().catchError((_) {}); // meilleure-effort : garde les valeurs connues
+    AuthApi().refreshMe().catchError(
+      (_) {},
+    ); // meilleure-effort : garde les valeurs connues
   }
 
   Future<void> _loadStats() async {
@@ -69,7 +71,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   title: profile?.name ?? 'Contributeur',
                   height: 176,
                   onTap: () => context.go('/profile'),
-                  trailing: StreakBadge(days: _streak, highlight: _todayClips > 0),
+                  trailing: StreakBadge(
+                    days: _streak,
+                    highlight: _todayClips > 0,
+                  ),
                 ),
               ),
               const SizedBox(height: 16),
@@ -81,20 +86,33 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     : Padding(
                         padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 11,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.gold.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: AppColors.gold.withValues(alpha: 0.3)),
+                            border: Border.all(
+                              color: AppColors.gold.withValues(alpha: 0.3),
+                            ),
                           ),
                           child: Row(
                             children: [
-                              const Icon(Icons.cloud_upload_rounded, size: 18, color: AppColors.gold),
+                              const Icon(
+                                Icons.cloud_upload_rounded,
+                                size: 18,
+                                color: AppColors.gold,
+                              ),
                               const SizedBox(width: 10),
                               Expanded(
                                 child: Text(
                                   '$n enregistrement${n > 1 ? 's' : ''} en attente de synchronisation',
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.textPrimary,
+                                  ),
                                 ),
                               ),
                             ],
@@ -123,8 +141,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Text('$points', style: AppText.numeric(24)),
-                                const Text('points',
-                                    style: TextStyle(fontSize: 11, color: AppColors.textSecondary)),
+                                const Text(
+                                  'points',
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -133,18 +156,30 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(lvl.label.toUpperCase(),
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800,
-                                        color: lvl.color, letterSpacing: 1.2)),
+                                Text(
+                                  lvl.label.toUpperCase(),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w800,
+                                    color: lvl.color,
+                                    letterSpacing: 1.2,
+                                  ),
+                                ),
                                 const SizedBox(height: 4),
                                 Text(
-                                    lvl.nextAt == null
-                                        ? 'Niveau maximum atteint'
-                                        : 'Prochain palier à ${lvl.nextAt} contributions',
-                                    style: AppText.display(17)),
+                                  lvl.nextAt == null
+                                      ? 'Niveau maximum atteint'
+                                      : 'Prochain palier à ${lvl.nextAt} contributions',
+                                  style: AppText.display(17),
+                                ),
                                 const SizedBox(height: 6),
-                                Text('$count contributions validées',
-                                    style: const TextStyle(fontSize: 13, color: AppColors.textSecondary)),
+                                Text(
+                                  '$count contributions validées',
+                                  style: const TextStyle(
+                                    fontSize: 13,
+                                    color: AppColors.textSecondary,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -190,7 +225,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: AppCard(
                   child: Row(
                     children: [
-                      const Icon(Icons.flag_rounded, color: AppColors.gold, size: 22),
+                      const Icon(
+                        Icons.flag_rounded,
+                        color: AppColors.gold,
+                        size: 22,
+                      ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(
@@ -199,9 +238,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             Text('Défi du jour', style: AppText.display(15)),
                             const SizedBox(height: 6),
                             ClipRRect(
-                              borderRadius: BorderRadius.circular(AppRadius.pill),
+                              borderRadius: BorderRadius.circular(
+                                AppRadius.pill,
+                              ),
                               child: LinearProgressIndicator(
-                                value: (_todayClips / LocalStats.dailyGoal).clamp(0.0, 1.0),
+                                value: (_todayClips / LocalStats.dailyGoal)
+                                    .clamp(0.0, 1.0),
                                 minHeight: 8,
                                 backgroundColor: AppColors.hairline,
                                 color: AppColors.gold,
@@ -211,8 +253,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      Text('$_todayClips/${LocalStats.dailyGoal}',
-                          style: AppText.numeric(17, color: AppColors.gold)),
+                      Text(
+                        '$_todayClips/${LocalStats.dailyGoal}',
+                        style: AppText.numeric(17, color: AppColors.gold),
+                      ),
                     ],
                   ),
                 ),
@@ -225,8 +269,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('Explorer',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textSecondary, letterSpacing: 0.04 * 12)),
+                    const Text(
+                      'Explorer',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.textSecondary,
+                        letterSpacing: 0.04 * 12,
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     GridView.count(
                       shrinkWrap: true,
@@ -247,11 +298,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           onTap: () => context.go('/expert'),
                         ),
                         _ExploreTile(
-                          icon: Icons.groups_rounded,
-                          label: 'Classroom',
-                          onTap: () => context.go('/classroom'),
-                        ),
-                        _ExploreTile(
                           icon: Icons.map_rounded,
                           label: 'Carte des dialectes',
                           onTap: () => context.go('/dialect-map'),
@@ -270,30 +316,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: AppCard(
                   child: Row(
                     children: [
-                      const Icon(Icons.place_rounded, size: 20, color: AppColors.blue),
+                      const Icon(
+                        Icons.place_rounded,
+                        size: 20,
+                        color: AppColors.blue,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
-                        child: Builder(builder: (_) {
-                          final lang    = DialectPrefs.lang    ?? 'Mooré';
-                          final dialect = DialectPrefs.dialect ?? 'Yaadga';
-                          final region  = DialectPrefs.region  ?? 'Yaadga';
-                          return RichText(
-                            text: TextSpan(
-                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.textPrimary),
-                              children: [
-                                TextSpan(text: '$lang · $dialect '),
-                                TextSpan(
-                                  text: '— dialecte $region',
-                                  style: const TextStyle(color: AppColors.textSecondary, fontWeight: FontWeight.w400),
+                        child: Builder(
+                          builder: (_) {
+                            final lang = DialectPrefs.lang ?? 'Mooré';
+                            final dialect = DialectPrefs.dialect ?? 'Yaadga';
+                            final region = DialectPrefs.region ?? 'Yaadga';
+                            return RichText(
+                              text: TextSpan(
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.textPrimary,
                                 ),
-                              ],
-                            ),
-                          );
-                        }),
+                                children: [
+                                  TextSpan(text: '$lang · $dialect '),
+                                  TextSpan(
+                                    text: '— dialecte $region',
+                                    style: const TextStyle(
+                                      color: AppColors.textSecondary,
+                                      fontWeight: FontWeight.w400,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
                       ),
                       if (DialectPrefs.rare > 0)
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.primarySoft,
                             borderRadius: BorderRadius.circular(AppRadius.pill),
@@ -301,11 +363,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.star_rounded, size: 14, color: AppColors.primary),
+                              const Icon(
+                                Icons.star_rounded,
+                                size: 14,
+                                color: AppColors.primary,
+                              ),
                               const SizedBox(width: 2),
                               Text(
                                 DialectPrefs.rareLabel,
-                                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.primary),
+                                style: const TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.primary,
+                                ),
                               ),
                             ],
                           ),
@@ -322,7 +392,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: AppCard(
                     child: Row(
                       children: [
-                        const Icon(Icons.payments_rounded, size: 22, color: AppColors.green),
+                        const Icon(
+                          Icons.payments_rounded,
+                          size: 22,
+                          color: AppColors.green,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -330,12 +404,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             children: [
                               Text('Revenus', style: AppText.display(15)),
                               const SizedBox(height: 2),
-                              const Text('Suivre tes gains et retraits',
-                                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              const Text(
+                                'Suivre tes gains et retraits',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.textSecondary,
+                        ),
                       ],
                     ),
                   ),
@@ -349,7 +431,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   child: AppCard(
                     child: Row(
                       children: [
-                        const Icon(Icons.leaderboard_rounded, size: 22, color: AppColors.gold),
+                        const Icon(
+                          Icons.leaderboard_rounded,
+                          size: 22,
+                          color: AppColors.gold,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -357,12 +443,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             children: [
                               Text('Classement', style: AppText.display(15)),
                               const SizedBox(height: 2),
-                              const Text('Voir ton rang parmi les contributeurs',
-                                  style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                              const Text(
+                                'Voir ton rang parmi les contributeurs',
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: AppColors.textSecondary,
+                                ),
+                              ),
                             ],
                           ),
                         ),
-                        const Icon(Icons.chevron_right_rounded, color: AppColors.textSecondary),
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.textSecondary,
+                        ),
                       ],
                     ),
                   ),
@@ -398,13 +492,16 @@ class _ExploreTile extends StatelessWidget {
             Icon(icon, size: 22, color: AppColors.primary),
             const SizedBox(width: 10),
             Expanded(
-              child: Text(label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textPrimary)),
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.textPrimary,
+                ),
+              ),
             ),
           ],
         ),
@@ -436,10 +533,16 @@ class _ActionCard extends StatelessWidget {
       width: 52,
       height: 52,
       decoration: BoxDecoration(
-        color: filled ? Colors.white.withValues(alpha: 0.2) : AppColors.primarySoft,
+        color: filled
+            ? Colors.white.withValues(alpha: 0.2)
+            : AppColors.primarySoft,
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, size: 26, color: filled ? Colors.white : AppColors.primary),
+      child: Icon(
+        icon,
+        size: 26,
+        color: filled ? Colors.white : AppColors.primary,
+      ),
     );
     return SpringTap(
       onTap: onTap,
@@ -448,11 +551,18 @@ class _ActionCard extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: 132),
         decoration: BoxDecoration(
           color: filled ? AppColors.primary : AppColors.surface,
-          border: filled ? null : Border.all(color: AppColors.primary, width: 1.5),
+          border: filled
+              ? null
+              : Border.all(color: AppColors.primary, width: 1.5),
           borderRadius: BorderRadius.circular(AppRadius.card),
           boxShadow: filled
-              ? [BoxShadow(color: AppColors.primary.withValues(alpha: 0.35),
-                  blurRadius: 20, offset: const Offset(0, 8))]
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.35),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
               : null,
         ),
         child: Column(
@@ -461,9 +571,13 @@ class _ActionCard extends StatelessWidget {
           children: [
             hero != null ? Hero(tag: hero!, child: iconCircle) : iconCircle,
             const SizedBox(height: 12),
-            Text(label,
-                style: AppText.display(17,
-                    color: filled ? Colors.white : AppColors.primary)),
+            Text(
+              label,
+              style: AppText.display(
+                17,
+                color: filled ? Colors.white : AppColors.primary,
+              ),
+            ),
             const SizedBox(height: 4),
             RewardChip(points: points),
           ],

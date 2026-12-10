@@ -16,4 +16,14 @@ class ApiConfig {
     'API_BASE_URL',
     defaultValue: 'http://192.168.11.124:3000',
   );
+
+  /// Version applicative envoyée au backend (`X-App-Version`).
+  ///
+  /// Surchargable au build : `--dart-define=APP_VERSION=1.2.0`.
+  static const String appVersion = String.fromEnvironment(
+    'APP_VERSION',
+    defaultValue: '1.0.0',
+  );
+
+  static Map<String, String> get baseHeaders => {'X-App-Version': appVersion};
 }

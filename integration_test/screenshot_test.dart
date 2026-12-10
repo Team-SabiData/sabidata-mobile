@@ -43,7 +43,11 @@ void main() {
     final reg = await http.post(
       Uri.parse('$baseUrl/api/auth/register'),
       headers: const {'Content-Type': 'application/json'},
-      body: jsonEncode({'name': 'Awa Traoré', 'email': email, 'password': 'secret123'}),
+      body: jsonEncode({
+        'name': 'Awa Traoré',
+        'email': email,
+        'password': 'secret123',
+      }),
     );
     if (reg.statusCode == 201) {
       final body = jsonDecode(reg.body) as Map<String, dynamic>;
@@ -61,7 +65,10 @@ void main() {
       refresh = body['refresh'] as String;
     }
 
-    final authHeader = {'Content-Type': 'application/json', 'Authorization': 'Bearer $access'};
+    final authHeader = {
+      'Content-Type': 'application/json',
+      'Authorization': 'Bearer $access',
+    };
 
     // 2. Complétion du profil (profileComplete = true, consentement commercial).
     await http.post(
@@ -76,7 +83,10 @@ void main() {
     );
 
     // 3. Récupère le profil enrichi pour setter la session côté client.
-    final meRes = await http.get(Uri.parse('$baseUrl/api/me'), headers: authHeader);
+    final meRes = await http.get(
+      Uri.parse('$baseUrl/api/me'),
+      headers: authHeader,
+    );
     me = jsonDecode(meRes.body) as Map<String, dynamic>;
 
     // 4. Seed de la session partagée (lue par le routeur + les écrans).
@@ -85,37 +95,51 @@ void main() {
 
     // 5. Second utilisateur (contributeur) qui uploade quelques clips moore/central
     //    pour que l'écran de validation du validateur (Awa) ne soit pas vide.
-    final cEmail = 'sabi_contrib_${DateTime.now().millisecondsSinceEpoch}@test.bf';
+    final cEmail =
+        'sabi_contrib_${DateTime.now().millisecondsSinceEpoch}@test.bf';
     final cReg = await http.post(
       Uri.parse('$baseUrl/api/auth/register'),
       headers: const {'Content-Type': 'application/json'},
-      body: jsonEncode({'name': 'Ibrahim Sawadogo', 'email': cEmail, 'password': 'secret123'}),
+      body: jsonEncode({
+        'name': 'Ibrahim Sawadogo',
+        'email': cEmail,
+        'password': 'secret123',
+      }),
     );
     String? cAccess;
     if (cReg.statusCode == 201) {
-      cAccess = (jsonDecode(cReg.body) as Map<String, dynamic>)['access'] as String;
+      cAccess =
+          (jsonDecode(cReg.body) as Map<String, dynamic>)['access'] as String;
     }
     if (cAccess != null) {
       // Petit buffer audio factice (l'auto-check ne teste que la durée).
       final dummy = Uint8List(2048);
       for (var i = 0; i < 3; i++) {
-        final req = http.MultipartRequest('POST', Uri.parse('$baseUrl/api/clips'))
-          ..headers['Authorization'] = 'Bearer $cAccess'
-          ..fields['rarity'] = '0'
-          ..fields['durationS'] = '5'
-          ..fields['commercialUse'] = 'true'
-          ..fields['consentVersion'] = 'v1'
-          ..fields['language'] = 'moore'
-          ..fields['dialect'] = 'central'
-          ..fields['region'] = 'centre';
-        req.files.add(http.MultipartFile.fromBytes('audio', dummy, filename: 'clip.m4a'));
+        final req =
+            http.MultipartRequest('POST', Uri.parse('$baseUrl/api/clips'))
+              ..headers['Authorization'] = 'Bearer $cAccess'
+              ..fields['rarity'] = '0'
+              ..fields['durationS'] = '5'
+              ..fields['commercialUse'] = 'true'
+              ..fields['consentVersion'] = 'v1'
+              ..fields['language'] = 'moore'
+              ..fields['dialect'] = 'central'
+              ..fields['region'] = 'centre';
+        req.files.add(
+          http.MultipartFile.fromBytes('audio', dummy, filename: 'clip.m4a'),
+        );
         await req.send();
       }
     }
   });
 
-  Future<void> goto(WidgetTester tester, String name, String path,
-      {Object? extra, int frames = 50}) async {
+  Future<void> goto(
+    WidgetTester tester,
+    String name,
+    String path, {
+    Object? extra,
+    int frames = 50,
+  }) async {
     if (extra != null) {
       appRouter.go(path, extra: extra);
     } else {
@@ -125,7 +149,8 @@ void main() {
     for (var i = 0; i < frames; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    final bytes = await IntegrationTestWidgetsFlutterBinding.instance.takeScreenshot(name);
+    final bytes = await IntegrationTestWidgetsFlutterBinding.instance
+        .takeScreenshot(name);
     await File('${_shotDir.path}/$name.png').writeAsBytes(bytes);
   }
 
@@ -133,23 +158,29 @@ void main() {
     // Police : la vraie app télécharge les polices Google Fonts (réseau dispo).
     GoogleFonts.config.allowRuntimeFetching = true;
 
-    await tester.pumpWidget(MaterialApp.router(
-      title: 'SabiData',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.light.copyWith(
-        textTheme: GoogleFonts.plusJakartaSansTextTheme(AppTheme.light.textTheme).apply(
-          bodyColor: AppColors.textPrimary,
-          displayColor: AppColors.textPrimary,
+    await tester.pumpWidget(
+      MaterialApp.router(
+        title: 'SabiData',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light.copyWith(
+          textTheme:
+              GoogleFonts.plusJakartaSansTextTheme(
+                AppTheme.light.textTheme,
+              ).apply(
+                bodyColor: AppColors.textPrimary,
+                displayColor: AppColors.textPrimary,
+              ),
         ),
+        routerConfig: appRouter,
       ),
-      routerConfig: appRouter,
-    ));
+    );
     // Laisse le routeur + le téléchargement des polices se poser.
     for (var i = 0; i < 40; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
     // Sur Android : bascule le rendu Flutter vers une image capturable.
-    await IntegrationTestWidgetsFlutterBinding.instance.convertFlutterSurfaceToImage();
+    await IntegrationTestWidgetsFlutterBinding.instance
+        .convertFlutterSurfaceToImage();
     await tester.pumpAndSettle();
 
     // ── Écrans publics ────────────────────────────────────────────────
@@ -170,10 +201,18 @@ void main() {
     await goto(tester, '10_profile', '/profile');
 
     // ── Activités (nécessitent consentement) ───────────────────────────
-    await goto(tester, '11_recording', '/recording',
-        extra: {'commercial': true, 'consent_version': 'v1'});
-    await goto(tester, '12_recording_review', '/recording-review',
-        extra: {'duration': '00:08', 'commercial': true, 'audio_path': null});
+    await goto(
+      tester,
+      '11_recording',
+      '/recording',
+      extra: {'commercial': true, 'consent_version': 'v1'},
+    );
+    await goto(
+      tester,
+      '12_recording_review',
+      '/recording-review',
+      extra: {'duration': '00:08', 'commercial': true, 'audio_path': null},
+    );
     await goto(tester, '13_validation', '/validation');
     await goto(tester, '14_transcription', '/transcription');
 
@@ -186,7 +225,6 @@ void main() {
     await goto(tester, '18_withdraw', '/withdraw', extra: 'orange');
     await goto(tester, '19_expert', '/expert');
     await goto(tester, '20_conversion', '/conversion');
-    await goto(tester, '21_classroom', '/classroom');
 
     debugPrint('SHOTS_DIR=${_shotDir.path}');
     // Compte les fichiers écrits.

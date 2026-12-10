@@ -26,7 +26,6 @@ import 'screens/withdraw_screen.dart';
 import 'screens/dialect_map_screen.dart';
 import 'screens/expert_screen.dart';
 import 'screens/conversion_screen.dart';
-import 'screens/classroom_screen.dart';
 
 // ── Transition ───────────────────────────────────────────────────────────────
 CustomTransitionPage<void> _page(GoRouterState st, Widget child) {
@@ -39,10 +38,14 @@ CustomTransitionPage<void> _page(GoRouterState st, Widget child) {
       if (AppMotion.reduced(context)) {
         return FadeTransition(opacity: animation, child: child);
       }
-      final slide = Tween(begin: const Offset(0.06, 0), end: Offset.zero)
-          .chain(CurveTween(curve: AppMotion.enter))
-          .animate(animation);
-      return FadeTransition(opacity: animation, child: SlideTransition(position: slide, child: child));
+      final slide = Tween(
+        begin: const Offset(0.06, 0),
+        end: Offset.zero,
+      ).chain(CurveTween(curve: AppMotion.enter)).animate(animation);
+      return FadeTransition(
+        opacity: animation,
+        child: SlideTransition(position: slide, child: child),
+      );
     },
   );
 }
@@ -68,7 +71,6 @@ const _authRoutes = {
   '/profile',
   '/profile-setup',
   '/revenue',
-  '/classroom',
   '/conversion',
   '/expert',
 };
@@ -86,9 +88,9 @@ const _activityRoutes = {
 final GoRouter appRouter = GoRouter(
   initialLocation: '/',
   redirect: (context, state) {
-    final path           = state.matchedLocation;
+    final path = state.matchedLocation;
     final isAuthenticated = AuthSession.instance.isAuthenticated;
-    final canActivities  = AuthSession.instance.canDoActivities;
+    final canActivities = AuthSession.instance.canDoActivities;
 
     // 1. Routes publiques — toujours accessibles
     if (_publicRoutes.contains(path)) return null;
@@ -113,55 +115,118 @@ final GoRouter appRouter = GoRouter(
   },
   routes: [
     // ── Flux de démarrage ──────────────────────────────────────────────────
-    GoRoute(path: '/',            pageBuilder: (c, s) => _page(s, const SplashScreen())),
-    GoRoute(path: '/onboarding',  pageBuilder: (c, s) => _page(s, const OnboardingScreen())),
-    GoRoute(path: '/preview',     pageBuilder: (c, s) => _page(s, const AppPreviewScreen())),
+    GoRoute(path: '/', pageBuilder: (c, s) => _page(s, const SplashScreen())),
+    GoRoute(
+      path: '/onboarding',
+      pageBuilder: (c, s) => _page(s, const OnboardingScreen()),
+    ),
+    GoRoute(
+      path: '/preview',
+      pageBuilder: (c, s) => _page(s, const AppPreviewScreen()),
+    ),
 
     // ── Authentification ───────────────────────────────────────────────────
-    GoRoute(path: '/login',       pageBuilder: (c, s) => _page(s, const LoginScreen())),
-    GoRoute(path: '/register',    pageBuilder: (c, s) => _page(s, const RegisterScreen())),
-    GoRoute(path: '/phone-login', pageBuilder: (c, s) => _page(s, const PhoneLoginScreen())),
-    GoRoute(path: '/verify',      pageBuilder: (c, s) => _page(s, OtpScreen(phone: s.extra as String?))),
+    GoRoute(
+      path: '/login',
+      pageBuilder: (c, s) => _page(s, const LoginScreen()),
+    ),
+    GoRoute(
+      path: '/register',
+      pageBuilder: (c, s) => _page(s, const RegisterScreen()),
+    ),
+    GoRoute(
+      path: '/phone-login',
+      pageBuilder: (c, s) => _page(s, const PhoneLoginScreen()),
+    ),
+    GoRoute(
+      path: '/verify',
+      pageBuilder: (c, s) => _page(s, OtpScreen(phone: s.extra as String?)),
+    ),
 
     // ── Setup profil post-auth ─────────────────────────────────────────────
-    GoRoute(path: '/profile-setup', pageBuilder: (c, s) => _page(s, const ProfileSetupScreen())),
+    GoRoute(
+      path: '/profile-setup',
+      pageBuilder: (c, s) => _page(s, const ProfileSetupScreen()),
+    ),
 
     // ── App principale ─────────────────────────────────────────────────────
-    GoRoute(path: '/dashboard',   pageBuilder: (c, s) => _page(s, const DashboardScreen())),
-    GoRoute(path: '/profile',     pageBuilder: (c, s) => _page(s, const ProfileScreen())),
+    GoRoute(
+      path: '/dashboard',
+      pageBuilder: (c, s) => _page(s, const DashboardScreen()),
+    ),
+    GoRoute(
+      path: '/profile',
+      pageBuilder: (c, s) => _page(s, const ProfileScreen()),
+    ),
 
     // ── Activités (nécessitent consentement) ───────────────────────────────
-    GoRoute(path: '/recording', pageBuilder: (c, s) {
-      final e = s.extra as Map<String, dynamic>?;
-      return _page(s, RecordingScreen(
-        commercialUse:   e?['commercial']      as bool?   ?? true,
-        consentVersion:  e?['consent_version'] as String? ?? 'v1',
-      ));
-    }),
-    GoRoute(path: '/recording-review', pageBuilder: (c, s) {
-      final e = s.extra as Map<String, dynamic>?;
-      return _page(s, RecordingReviewScreen(
-        duration:     e?['duration']    as String?,
-        commercialUse: e?['commercial'] as bool?   ?? true,
-        audioPath:    e?['audio_path']  as String?,
-        promptText:   e?['prompt_text'] as String?,
-        promptId:     e?['prompt_id']   as String?,
-        language:     e?['language']    as String?,
-      ));
-    }),
-    GoRoute(path: '/validation',    pageBuilder: (c, s) => _page(s, const ValidationScreen())),
-    GoRoute(path: '/transcription', pageBuilder: (c, s) => _page(s, const TranscriptionScreen())),
-    GoRoute(path: '/withdraw',      pageBuilder: (c, s) => _page(s, WithdrawScreen(provider: s.extra as String?))),
+    GoRoute(
+      path: '/recording',
+      pageBuilder: (c, s) {
+        final e = s.extra as Map<String, dynamic>?;
+        return _page(
+          s,
+          RecordingScreen(
+            commercialUse: e?['commercial'] as bool? ?? true,
+            consentVersion: e?['consent_version'] as String? ?? 'v1',
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/recording-review',
+      pageBuilder: (c, s) {
+        final e = s.extra as Map<String, dynamic>?;
+        return _page(
+          s,
+          RecordingReviewScreen(
+            duration: e?['duration'] as String?,
+            commercialUse: e?['commercial'] as bool? ?? true,
+            audioPath: e?['audio_path'] as String?,
+            promptText: e?['prompt_text'] as String?,
+            promptId: e?['prompt_id'] as String?,
+            language: e?['language'] as String?,
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: '/validation',
+      pageBuilder: (c, s) => _page(s, const ValidationScreen()),
+    ),
+    GoRoute(
+      path: '/transcription',
+      pageBuilder: (c, s) => _page(s, const TranscriptionScreen()),
+    ),
+    GoRoute(
+      path: '/withdraw',
+      pageBuilder: (c, s) =>
+          _page(s, WithdrawScreen(provider: s.extra as String?)),
+    ),
 
     // ── Classement & carte (publics) ───────────────────────────────────────
-    GoRoute(path: '/leaderboard',  pageBuilder: (c, s) => _page(s, const LeaderboardScreen())),
-    GoRoute(path: '/dialect-map',  pageBuilder: (c, s) => _page(s, const DialectMapScreen())),
+    GoRoute(
+      path: '/leaderboard',
+      pageBuilder: (c, s) => _page(s, const LeaderboardScreen()),
+    ),
+    GoRoute(
+      path: '/dialect-map',
+      pageBuilder: (c, s) => _page(s, const DialectMapScreen()),
+    ),
 
     // ── Revenus & extras ───────────────────────────────────────────────────
-    GoRoute(path: '/revenue',    pageBuilder: (c, s) => _page(s, const RevenueScreen())),
-    GoRoute(path: '/expert',     pageBuilder: (c, s) => _page(s, const ExpertScreen())),
-    GoRoute(path: '/conversion', pageBuilder: (c, s) => _page(s, const ConversionScreen())),
-    GoRoute(path: '/classroom',  pageBuilder: (c, s) => _page(s, const ClassroomScreen())),
+    GoRoute(
+      path: '/revenue',
+      pageBuilder: (c, s) => _page(s, const RevenueScreen()),
+    ),
+    GoRoute(
+      path: '/expert',
+      pageBuilder: (c, s) => _page(s, const ExpertScreen()),
+    ),
+    GoRoute(
+      path: '/conversion',
+      pageBuilder: (c, s) => _page(s, const ConversionScreen()),
+    ),
   ],
   errorBuilder: (context, state) => Scaffold(
     backgroundColor: AppColors.bg,

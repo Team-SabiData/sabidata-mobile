@@ -21,6 +21,7 @@ void main() {
     expect(res['clipId'], 'c1');
     expect(captured.method, 'POST');
     expect(captured.url.path, '/api/clips');
+    expect(captured.headers['X-App-Version'], '1.0.0');
   });
 
   test('getBytes renvoie les octets bruts', () async {
