@@ -17,7 +17,7 @@ class RevenueScreen extends StatefulWidget {
 }
 
 class _RevenueScreenState extends State<RevenueScreen> {
-  String _selectedProvider = 'Orange Money';
+  String _selectedProvider = 'orange_money';
   Map<String, dynamic>? _wallet;
 
   List<Map<String, dynamic>> _history = [];
@@ -95,11 +95,12 @@ class _RevenueScreenState extends State<RevenueScreen> {
   int get _pointsTotal => (_wallet?['pointsTotal'] as int?) ?? 0;
   int get _pointsPending => (_wallet?['pointsPending'] as int?) ?? 0;
 
-  static const _providers = [
-    {'name': 'Orange Money', 'icon': Icons.smartphone_rounded},
-    {'name': 'Moov Money', 'icon': Icons.smartphone_rounded},
-    {'name': 'Wave', 'icon': Icons.waves_rounded},
-  ];
+  List<Map<String, dynamic>> get _providers {
+    final raw = (_wallet?['providers'] as List?)?.cast<String>() ?? ['orange_money', 'moov_money', 'wave'];
+    const labels = {'orange_money': 'Orange Money', 'moov_money': 'Moov Money', 'wave': 'Wave'};
+    const icons = {'orange_money': Icons.smartphone_rounded, 'moov_money': Icons.smartphone_rounded, 'wave': Icons.waves_rounded};
+    return raw.map((name) => {'name': name, 'label': labels[name] ?? name, 'icon': icons[name] ?? Icons.account_balance_wallet_rounded}).toList();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -185,7 +186,7 @@ class _RevenueScreenState extends State<RevenueScreen> {
                                 children: [
                                   Icon(p['icon'] as IconData, size: 24, color: AppColors.textPrimary),
                                   const SizedBox(height: 6),
-                                  Text(name, textAlign: TextAlign.center,
+                                  Text(p['label'] as String, textAlign: TextAlign.center,
                                     style: TextStyle(fontSize: 11, fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
                                       color: isSelected ? AppColors.primary : AppColors.textSecondary)),
                                 ],
@@ -215,15 +216,15 @@ class _RevenueScreenState extends State<RevenueScreen> {
                     ],
                     // Withdraw button
                     PrimaryButton(
-                      label: 'Retirer → $_selectedProvider',
+                      label: 'Retirer → ${_providers.firstWhere((p) => p['name'] == _selectedProvider, orElse: () => _providers.first)['label']}',
                       color: AppColors.green,
                       enabled: !locked,
                       onTap: () => context.go('/withdraw', extra: _selectedProvider),
                     ),
                     const SizedBox(height: 8),
-                    const Text('Minimum 500 FCFA · Paiement dans 24h',
+                    Text('Minimum ${(_wallet?['min'] as int?) ?? 500} FCFA · Paiement dans 24h',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: AppColors.textSecondary)),
+                      style: const TextStyle(fontSize: 12, color: AppColors.textSecondary)),
                     const SizedBox(height: 16),
                     // History
                     Text('Historique des gains',

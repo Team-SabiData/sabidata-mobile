@@ -6,9 +6,12 @@ import '../widgets/motif_header.dart';
 import '../widgets/app_body.dart';
 import '../widgets/primary_button.dart';
 import '../widgets/state_views.dart';
+import '../data/api/wallet_api.dart';
 
 /// Saisie du montant + confirmation de retrait. [provider] vient de l'écran
-/// Revenus via `extra`. Intention backend : POST /withdrawals {amount,provider}.
+/// Revenus via `extra`. Le solde vient de GET /api/me/wallet.
+/// NOTE : pas d'endpoint POST /api/withdrawals côté mobile — la soumission
+/// reste locale en attendant l'implémentation backend.
 class WithdrawScreen extends StatefulWidget {
   final String? provider;
 
@@ -19,13 +22,23 @@ class WithdrawScreen extends StatefulWidget {
 }
 
 class _WithdrawScreenState extends State<WithdrawScreen> {
-  static const _balance = 2750; // FCFA — mock (= GET /me/wallet)
   static const _min = 500;
 
   final _controller = TextEditingController();
   bool _submitted = false;
+  bool _loading = true;
+  int _balance = 0;
 
-  String get _provider => widget.provider ?? 'Orange Money';
+  String get _provider => widget.provider ?? 'orange_money';
+
+  String get _providerDisplay {
+    switch (_provider) {
+      case 'orange_money': return 'Orange Money';
+      case 'moov_money': return 'Moov Money';
+      case 'wave': return 'Wave';
+      default: return _provider;
+    }
+  }
   int get _amount => int.tryParse(_controller.text.trim()) ?? 0;
 
   String? get _error {
@@ -41,6 +54,19 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
   void initState() {
     super.initState();
     _controller.addListener(() => setState(() {}));
+    _loadWallet();
+  }
+
+  Future<void> _loadWallet() async {
+    try {
+      final w = await WalletApi().getWallet();
+      if (mounted) setState(() {
+        _balance = (w['balanceFcfa'] as num?)?.toInt() ?? 0;
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loading = false);
+    }
   }
 
   @override
@@ -96,6 +122,12 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Available balance
+                    if (_loading)
+                      const Center(child: Padding(
+                        padding: EdgeInsets.all(24),
+                        child: CircularProgressIndicator(),
+                      ))
+                    else
                     Container(
                       width: double.infinity,
                       padding: const EdgeInsets.all(18),
@@ -110,8 +142,8 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                           const Text('Solde disponible',
                             style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.green)),
                           const SizedBox(height: 6),
-                          const Text('$_balance FCFA',
-                            style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
+                          Text('$_balance FCFA',
+                            style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: AppColors.textPrimary)),
                         ],
                       ),
                     ),
@@ -178,7 +210,7 @@ class _WithdrawScreenState extends State<WithdrawScreen> {
                           const Icon(Icons.smartphone_rounded, size: 20, color: AppColors.textPrimary),
                           const SizedBox(width: 14),
                           Expanded(
-                            child: Text(_provider,
+                            child: Text(_providerDisplay,
                               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.textPrimary)),
                           ),
                           const Icon(Icons.check_circle, size: 20, color: AppColors.primary),
