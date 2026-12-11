@@ -11,7 +11,7 @@ import '../theme/patterns.dart';
 import '../widgets/app_back_button.dart';
 import '../widgets/app_body.dart';
 import '../widgets/app_feedback.dart';
-import '../data/api/api_client.dart';
+import '../data/api/prompts_api.dart';
 import '../data/prefs/dialect_prefs.dart';
 
 class RecordingScreen extends StatefulWidget {
@@ -38,7 +38,7 @@ class _RecordingScreenState extends State<RecordingScreen> with TickerProviderSt
   String? _promptId;
   bool   _loadingPrompt = true;
 
-  final _api = ApiClient();
+  final _promptsApi = PromptsApi();
 
   @override
   void initState() {
@@ -50,13 +50,14 @@ class _RecordingScreenState extends State<RecordingScreen> with TickerProviderSt
 
   Future<void> _fetchPrompt() async {
     try {
-      final lang = Uri.encodeComponent(DialectPrefs.primaryLang);
-      final data = await _api.get('/api/prompts/next?lang=$lang') as Map;
-      final p = data['prompt'] as Map? ?? {};
+      final prompt = await _promptsApi.next(
+        lang: DialectPrefs.primaryLang,
+        dialect: DialectPrefs.dialect,
+      );
       if (mounted) {
         setState(() {
-          _promptText    = p['text']?.toString() ?? 'Enregistrez cette phrase.';
-          _promptId      = p['id']?.toString();
+          _promptText = prompt?['text']?.toString() ?? 'Enregistrez cette phrase.';
+          _promptId = prompt?['id']?.toString();
           _loadingPrompt = false;
         });
       }
