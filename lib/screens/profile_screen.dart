@@ -44,10 +44,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<void> _logout() async {
     // Révoque les sessions côté serveur (best-effort, ignore les erreurs réseau)
-    final refresh = AuthSession.instance.refreshToken.value;
+    final refresh = AuthSession.instance.refreshToken;
     if (refresh != null) {
       try { await AuthApi().logout(refresh); } catch (_) {}
     }
+    if (!mounted) return;
     AuthSession.instance.clear(); // vide token + refresh + profil (mémoire + persistance)
     showAppSnack(context, 'Déconnexion réussie.');
     context.go('/preview');
@@ -99,13 +100,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             if (hasEmail) ListTile(
               leading: const Icon(Icons.email_rounded),
               title: const Text('Modifier l\'email'),
-              subtitle: Text(profile!.email!),
+              subtitle: Text(profile.email!),
               onTap: () => Navigator.pop(ctx, 'email'),
             ),
             if (hasPhone) ListTile(
               leading: const Icon(Icons.phone_rounded),
               title: const Text('Modifier le téléphone'),
-              subtitle: Text(profile!.phone!),
+              subtitle: Text(profile.phone!),
               onTap: () => Navigator.pop(ctx, 'phone'),
             ),
             if (!hasEmail && !hasPhone)
@@ -118,6 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
     if (choice == null) return;
+    if (!mounted) return;
 
     // Saisie du nouveau contact
     final controller = TextEditingController();
