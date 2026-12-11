@@ -71,4 +71,10 @@ class AuthApi {
     await DialectPrefs.clearUser();
     await refreshMe();
   }
+
+  /// POST /api/auth/logout — révoque toutes les sessions (refresh + access).
+  /// Le backend ignore silencieusement si le refresh est absent/invalide.
+  Future<void> logout(String refreshToken) async {
+    await _client.post('/api/auth/logout', {'refreshToken': refreshToken});
+  }
 }

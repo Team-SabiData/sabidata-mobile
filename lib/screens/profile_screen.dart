@@ -41,7 +41,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   String get _balanceText => _wallet == null ? '—' : '${_wallet!['balanceFcfa']}';
 
-  void _logout() {
+  Future<void> _logout() async {
+    // Révoque les sessions côté serveur (best-effort, ignore les erreurs réseau)
+    final refresh = AuthSession.instance.refreshToken.value;
+    if (refresh != null) {
+      try { await AuthApi().logout(refresh); } catch (_) {}
+    }
     AuthSession.instance.clear(); // vide token + refresh + profil (mémoire + persistance)
     showAppSnack(context, 'Déconnexion réussie.');
     context.go('/preview');
