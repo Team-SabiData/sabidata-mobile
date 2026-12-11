@@ -5,6 +5,7 @@ import '../widgets/motif_header.dart';
 import '../widgets/app_body.dart';
 import '../data/api/api_client.dart';
 import '../data/auth/auth_session.dart';
+import '../data/prefs/dialect_prefs.dart';
 
 class LeaderboardScreen extends StatefulWidget {
   const LeaderboardScreen({super.key});
@@ -31,7 +32,15 @@ class _LeaderboardScreenState extends State<LeaderboardScreen> {
 
   Future<void> _fetchLeaderboard() async {
     try {
-      final data = await _api.get('/api/leaderboard') as Map;
+      final profile = AuthSession.instance.user.value;
+      final lang = profile?.language ?? DialectPrefs.primaryLang;
+      final dialect = profile?.dialect ?? DialectPrefs.dialect ?? '';
+      if (lang.isEmpty || dialect.isEmpty) {
+        if (mounted) setState(() => _loading = false);
+        return;
+      }
+      final qs = '?lang=${Uri.encodeComponent(lang)}&dialect=${Uri.encodeComponent(dialect)}';
+      final data = await _api.get('/api/leaderboard$qs') as Map;
       if (mounted) {
         setState(() {
           _top10   = List<Map<String, dynamic>>.from(
