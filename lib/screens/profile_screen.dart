@@ -52,6 +52,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     context.go('/preview');
   }
 
+  Future<void> _editName() async {
+    final current = AuthSession.instance.user.value?.name ?? '';
+    final controller = TextEditingController(text: current);
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Modifier le nom'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          decoration: const InputDecoration(hintText: 'Votre nom'),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: const Text('Enregistrer'),
+          ),
+        ],
+      ),
+    );
+    if (newName == null || newName.isEmpty || newName == current) return;
+    try {
+      await AuthApi().updateName(newName);
+      if (mounted) showAppSnack(context, 'Nom mis à jour.');
+    } catch (e) {
+      if (mounted) showAppSnack(context, 'Erreur: ${e.toString()}');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -140,6 +170,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                         );
                       },
+                    ),
+                    const SizedBox(height: 8),
+                    // Edit name button
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: _editName,
+                        icon: const Icon(Icons.edit_rounded, size: 16),
+                        label: const Text('Modifier le nom'),
+                        style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                      ),
                     ),
                     const SizedBox(height: 14),
                     // Stats

@@ -46,6 +46,17 @@ class ApiClient {
     );
   }
 
+  Future<dynamic> patch(String path, Map<String, dynamic> body) async {
+    return _send(
+      () => _http.patch(
+        Uri.parse('${ApiConfig.baseUrl}$path'),
+        headers: _headers(),
+        body: jsonEncode(body),
+      ),
+      retry: !_isAuth(path),
+    );
+  }
+
   /// Envoie un fichier + champs en multipart/form-data (upload de clip audio).
   Future<dynamic> postMultipart(
     String path,

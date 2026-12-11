@@ -72,6 +72,12 @@ class AuthApi {
     await refreshMe();
   }
 
+  /// PATCH /api/me — met à jour le nom d'affichage.
+  Future<void> updateName(String name) async {
+    await _client.patch('/api/me', {'name': name});
+    await refreshMe();
+  }
+
   /// POST /api/auth/logout — révoque toutes les sessions (refresh + access).
   /// Le backend ignore silencieusement si le refresh est absent/invalide.
   Future<void> logout(String refreshToken) async {
