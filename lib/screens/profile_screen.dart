@@ -82,6 +82,122 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _editContact() async {
+    final profile = AuthSession.instance.user.value;
+    final hasEmail = profile?.email != null && profile!.email!.isNotEmpty;
+    final hasPhone = profile?.phone != null && profile!.phone!.isNotEmpty;
+
+    // Choix : email ou téléphone
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Modifier le contact'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (hasEmail) ListTile(
+              leading: const Icon(Icons.email_rounded),
+              title: const Text('Modifier l\'email'),
+              subtitle: Text(profile!.email!),
+              onTap: () => Navigator.pop(ctx, 'email'),
+            ),
+            if (hasPhone) ListTile(
+              leading: const Icon(Icons.phone_rounded),
+              title: const Text('Modifier le téléphone'),
+              subtitle: Text(profile!.phone!),
+              onTap: () => Navigator.pop(ctx, 'phone'),
+            ),
+            if (!hasEmail && !hasPhone)
+              const Text('Aucun contact défini. Ajoutez un email ou un téléphone.'),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+        ],
+      ),
+    );
+    if (choice == null) return;
+
+    // Saisie du nouveau contact
+    final controller = TextEditingController();
+    final newContact = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(choice == 'email' ? 'Nouvel email' : 'Nouveau téléphone'),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          keyboardType: choice == 'email' ? TextInputType.emailAddress : TextInputType.phone,
+          decoration: InputDecoration(
+            hintText: choice == 'email' ? 'vous@exemple.com' : '+226 XX XX XX XX',
+          ),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: const Text('Envoyer le code'),
+          ),
+        ],
+      ),
+    );
+    if (newContact == null || newContact.isEmpty) return;
+
+    try {
+      final res = await AuthApi().requestContactChange(
+        email: choice == 'email' ? newContact : null,
+        phone: choice == 'phone' ? newContact : null,
+      );
+      final challengeId = res['challengeId'] as String;
+      final sentTo = res['sentTo'] as String? ?? '';
+      if (!mounted) return;
+      showAppSnack(context, 'Code envoyé à $sentTo');
+
+      // Vérification OTP
+      final code = await _showOtpDialog(sentTo);
+      if (code == null) return;
+      await AuthApi().confirmContactChange(challengeId, code);
+      if (mounted) showAppSnack(context, 'Contact mis à jour.');
+    } catch (e) {
+      if (mounted) showAppSnack(context, 'Erreur: ${e.toString()}');
+    }
+  }
+
+  Future<String?> _showOtpDialog(String sentTo) async {
+    final controller = TextEditingController();
+    return showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Code de vérification'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text('Entrez le code à 6 chiffres envoyé à $sentTo'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.number,
+              maxLength: 6,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 24, letterSpacing: 8),
+              decoration: const InputDecoration(
+                hintText: '••••••',
+                counterText: '',
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: const Text('Vérifier'),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -179,6 +295,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         onPressed: _editName,
                         icon: const Icon(Icons.edit_rounded, size: 16),
                         label: const Text('Modifier le nom'),
+                        style: TextButton.styleFrom(foregroundColor: AppColors.primary),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    // Contact change button
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton.icon(
+                        onPressed: _editContact,
+                        icon: const Icon(Icons.alternate_email_rounded, size: 16),
+                        label: const Text('Modifier email / téléphone'),
                         style: TextButton.styleFrom(foregroundColor: AppColors.primary),
                       ),
                     ),

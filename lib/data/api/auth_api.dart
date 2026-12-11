@@ -78,6 +78,24 @@ class AuthApi {
     await refreshMe();
   }
 
+  /// POST /api/me/contact — demande de changement email OU téléphone.
+  /// Retourne { challengeId, sentTo, expiresAt }.
+  /// Un seul champ à la fois (email XOR phone).
+  Future<Map<String, dynamic>> requestContactChange({String? email, String? phone}) async {
+    final body = <String, dynamic>{};
+    if (email != null) body['email'] = email;
+    if (phone != null) body['phone'] = phone;
+    final data = await _client.post('/api/me/contact', body);
+    return Map<String, dynamic>.from(data as Map);
+  }
+
+  /// POST /api/me/contact/confirm — confirme le changement par OTP.
+  /// Body : { challengeId, code } (code = 6 chiffres).
+  Future<void> confirmContactChange(String challengeId, String code) async {
+    await _client.post('/api/me/contact/confirm', {'challengeId': challengeId, 'code': code});
+    await refreshMe();
+  }
+
   /// POST /api/auth/logout — révoque toutes les sessions (refresh + access).
   /// Le backend ignore silencieusement si le refresh est absent/invalide.
   Future<void> logout(String refreshToken) async {
