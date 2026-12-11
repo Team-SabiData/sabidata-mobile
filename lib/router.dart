@@ -22,6 +22,7 @@ import 'screens/validation_screen.dart';
 import 'screens/transcription_screen.dart';
 import 'screens/leaderboard_screen.dart';
 import 'screens/revenue_screen.dart';
+import 'screens/support_screen.dart';
 import 'screens/withdraw_screen.dart';
 import 'screens/dialect_map_screen.dart';
 import 'screens/expert_screen.dart';
@@ -73,6 +74,7 @@ const _authRoutes = {
   '/revenue',
   '/conversion',
   '/expert',
+  '/support',
 };
 
 /// Routes nécessitant le profil complet ET le consentement (activités).
@@ -218,6 +220,10 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/revenue',
       pageBuilder: (c, s) => _page(s, const RevenueScreen()),
+    ),
+    GoRoute(
+      path: '/support',
+      pageBuilder: (c, s) => _page(s, const SupportScreen()),
     ),
     GoRoute(
       path: '/expert',
